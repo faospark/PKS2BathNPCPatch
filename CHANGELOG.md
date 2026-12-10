@@ -4,6 +4,15 @@ All notable changes to PKS2BathNPCPatch will be documented in this file.
 
 ---
 
+## [1.0.5] - 2026-12-11
+
+### Fixed
+- **FuroEnd Non-Combatant HP Table Guard (`G2_SYS.G2_chara_hp`) ([NPCBathVisitorPatch.cs](Patches/NPCBathVisitorPatch.cs))**:
+  - Guarded `G2_SYS.G2_chara_hp(mode, val, chano, ref hp)` with a Harmony prefix that safely returns `0` when `chano < 0 || chano >= 83`.
+  - Prevents `IndexOutOfRangeException` errors during `FuroEnd` bath healing when non-combatant castle visitor NPCs (IDs `>= 83`, which have no entries in the combat character HP table) are present in the bath.
+
+---
+
 ## [1.0.4] - 2026-11-09
 
 ### Fixed

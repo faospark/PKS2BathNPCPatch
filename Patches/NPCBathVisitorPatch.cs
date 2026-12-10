@@ -316,6 +316,23 @@ public static class NPCBathVisitorPatch
     }
 
     /// <summary>
+    /// Prevents IndexOutOfRangeException in FuroEnd when healing bathers that include non-combatant
+    /// castle visitor NPCs (IDs >= 83), which do not have entries in the combat character HP table.
+    /// </summary>
+    [HarmonyPatch(typeof(GSD2::G2_SYS), nameof(GSD2::G2_SYS.G2_chara_hp))]
+    [HarmonyPrefix]
+    public static bool G2_chara_hp_Prefix(int mode, int val, int chano, ref ushort hp, ref ushort __result)
+    {
+        if (chano < 0 || chano >= 83)
+        {
+            hp = 0;
+            __result = 0;
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>
     /// When bathhouse initialization begins, mark bath state and populate party with convoy / recruited castle NPCs.
     /// </summary>
     [HarmonyPatch(typeof(GSD2::EventOverlayClass.f_main), nameof(GSD2::EventOverlayClass.f_main.FuroInit))]
