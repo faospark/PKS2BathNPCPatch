@@ -27,11 +27,9 @@ public class Plugin : BasePlugin
 
         Harmony harmony = new Harmony("faospark.pks2bathnpcpatch");
 
-        if (Config.EnableNPCBathVisitors.Value)
-        {
-            Log.LogInfo("Applying Suikoden II NPC Bathhouse Sprites & Castle Visitors patch...");
-            NPCBathVisitorPatch.Initialize(harmony);
-        }
+        // Always install hooks so EnableNPCBathVisitors can be toggled live from in-game Settings
+        Log.LogInfo("Applying Suikoden II NPC Bathhouse Sprites & Castle Visitors patch...");
+        NPCBathVisitorPatch.Initialize(harmony);
 
         Log.LogInfo("PKS2BathNPCPatch loaded successfully!");
     }
