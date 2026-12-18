@@ -332,20 +332,12 @@ public static class NPCBathVisitorPatch
         return true;
     }
 
-    /// <summary>
-    /// Prevents IndexOutOfRangeException in FuroEnd when restoring MP for bathers that include non-combatant
-    /// castle visitor NPCs (IDs >= 83), which do not have entries in the combat character MP table.
-    /// </summary>
-    [HarmonyPatch(typeof(GSD2::G2_SYS), nameof(GSD2::G2_SYS.G2_chara_mp))]
-    [HarmonyPrefix]
-    public static bool G2_chara_mp_Prefix(int chano)
-    {
-        if (chano < 0 || chano >= 83)
-        {
-            return false;
-        }
-        return true;
-    }
+    // NOTE: Do NOT Harmony-patch G2_SYS.G2_chara_mp!
+    // G2_chara_mp takes `ref Il2CppStructArray<byte> mp_buff`, and Il2CppInterop/HarmonyX's
+    // detour trampoline for `ref Il2CppStructArray<T>` forwards the System.Byte[] Il2CppClass*
+    // instead of the array buffer pointer, causing G2_chara_mp to overwrite System.Byte[].byval_arg.data
+    // with MP charges (crashing LitJson/GetType on the very next save/autosave).
+    // Instead, FuroEnd_Prefix restores the original combat party before FuroEnd heals HP/MP.
 
     /// <summary>
     /// When bathhouse initialization begins, mark bath state and populate party with convoy / recruited castle NPCs.
@@ -396,6 +388,17 @@ public static class NPCBathVisitorPatch
     {
         int count = GSD2::G2_SYS.G2_pamem_num(0);
         Plugin.Log.LogInfo($"[NPCBathVisitorPatch] CheckCharaEvent00 (Flik & Viktor Marble Bath) evaluated. Result={__result} (1=Trigger Scene, 0=Skip). BathStyle={fw?.select_furo_no}, PartyCount={count}.");
+    }
+
+    /// <summary>
+    /// Restore the original combat party BEFORE FuroEnd loops over party_cha_no to heal HP/MP,
+    /// so non-combatant visitor NPCs (IDs >= 83) are never passed to G2_chara_mp.
+    /// </summary>
+    [HarmonyPatch(typeof(GSD2::EventOverlayClass.f_main), nameof(GSD2::EventOverlayClass.f_main.FuroEnd))]
+    [HarmonyPrefix]
+    public static void FuroEnd_Prefix(GSD2::EventOverlayClass.furo_h.FURO_WORK fw)
+    {
+        RestoreParty();
     }
 
     /// <summary>
